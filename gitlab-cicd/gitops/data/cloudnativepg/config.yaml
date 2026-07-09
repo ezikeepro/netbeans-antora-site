@@ -1,0 +1,6 @@
+appName: cloudnativepg
+namespace: cnpg-system
+chart:
+  repoURL: https://cloudnative-pg.github.io/charts
+  name: cloudnative-pg
+  version: 0.23.0

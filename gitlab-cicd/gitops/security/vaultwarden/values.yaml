@@ -1,0 +1,16 @@
+# Vaultwarden — менеджер паролей для ЛЮДЕЙ (не для секретов GitOps!).
+# Секреты кластера храните через SOPS+age, а не здесь.
+domain: "https://vault.example.com"
+ingress:
+  enabled: true
+  class: cilium
+  # TLS через cert-manager:
+  tls: true
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+database:
+  type: postgresql
+  # Строку подключения — из SOPS-секрета:
+  # existingSecret: vaultwarden-db
+adminToken:
+  # existingSecret: vaultwarden-admin

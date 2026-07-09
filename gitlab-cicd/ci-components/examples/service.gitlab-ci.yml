@@ -1,0 +1,23 @@
+# Пример .gitlab-ci.yml для самописного сервиса (services/*).
+# CI собирает образ, сканирует и обновляет тег в gitops → ArgoCD деплоит.
+stages: [test, build, scan, release]
+
+variables:
+  # GITOPS_TOKEN задаётся как защищённая CI/CD-переменная (маскированная) на уровне группы.
+  FF_USE_FASTZIP: "true"
+
+lint-and-test:
+  stage: test
+  image: python:3.12-slim
+  script:
+    - pip install -r requirements.txt
+    - ruff check .
+    - pytest -q
+
+include:
+  - component: gitlab.example.com/homelab/ci-components/service-build@1
+    inputs:
+      context: .
+      dockerfile: Dockerfile
+      gitops_repo: gitlab.example.com/homelab/gitops.git
+      gitops_path: security/openvpn/values.yaml

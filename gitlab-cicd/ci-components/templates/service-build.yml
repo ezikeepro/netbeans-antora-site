@@ -1,0 +1,65 @@
+# Компонент: service-build
+# Стадии-потребителя: build, scan, release
+# Собирает образ (Kaniko, без Docker-in-Docker), сканирует (Trivy) и на дефолтной
+# ветке обновляет тег образа в репозитории gitops (это и запускает деплой ArgoCD).
+spec:
+  inputs:
+    context:
+      description: "Контекст сборки"
+      default: "."
+    dockerfile:
+      description: "Путь к Dockerfile"
+      default: "Dockerfile"
+    gitops_repo:
+      description: "Хост+путь gitops-репо без схемы, напр. gitlab.example.com/homelab/gitops.git"
+    gitops_path:
+      description: "Путь до values.yaml приложения внутри gitops-репо (там обновляется image.tag)"
+    trivy_severity:
+      description: "Уровни, при которых падать"
+      default: "CRITICAL,HIGH"
+---
+build:
+  stage: build
+  image:
+    name: gcr.io/kaniko-project/executor:v1.23.2-debug
+    entrypoint: [""]
+  script:
+    - mkdir -p /kaniko/.docker
+    - |
+      echo "{\"auths\":{\"$CI_REGISTRY\":{\"auth\":\"$(printf '%s:%s' "$CI_REGISTRY_USER" "$CI_REGISTRY_PASSWORD" | base64 | tr -d '\n')\"}}}" > /kaniko/.docker/config.json
+    - >-
+      /kaniko/executor
+      --context "$[[ inputs.context ]]"
+      --dockerfile "$[[ inputs.dockerfile ]]"
+      --destination "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+      --destination "$CI_REGISTRY_IMAGE:latest"
+
+scan:
+  stage: scan
+  image:
+    name: aquasec/trivy:latest
+    entrypoint: [""]
+  variables:
+    TRIVY_USERNAME: "$CI_REGISTRY_USER"
+    TRIVY_PASSWORD: "$CI_REGISTRY_PASSWORD"
+  script:
+    - trivy image --exit-code 1 --severity "$[[ inputs.trivy_severity ]]" --ignore-unfixed "$CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+
+bump-gitops:
+  stage: release
+  image: alpine:3.21
+  variables:
+    GIT_STRATEGY: none
+  script:
+    - apk add --no-cache git yq
+    # GITOPS_TOKEN — защищённая CI/CD-переменная (Project/Group), Reporter+ write в gitops
+    - git clone "https://oauth2:${GITOPS_TOKEN}@$[[ inputs.gitops_repo ]]" gitops
+    - cd gitops
+    - yq -i ".image.tag = \"$CI_COMMIT_SHORT_SHA\"" "$[[ inputs.gitops_path ]]"
+    - git config user.email "ci@example.com"
+    - git config user.name "gitlab-ci"
+    - git add "$[[ inputs.gitops_path ]]"
+    - git commit -m "chore($CI_PROJECT_NAME): image ${CI_COMMIT_SHORT_SHA}" || exit 0
+    - git push origin HEAD:main
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

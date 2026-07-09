@@ -1,0 +1,14 @@
+# CloudNativePG — только ОПЕРАТОР. Сами кластеры Postgres (kind: Cluster)
+# описывайте отдельными приложениями, например data/postgres-app/, с manifest:
+#
+#   apiVersion: postgresql.cnpg.io/v1
+#   kind: Cluster
+#   spec:
+#     instances: 3
+#     storage: { size: 20Gi }
+#     backup:
+#       barmanObjectStore:            # continuous backup в MinIO/S3
+#         destinationPath: s3://backups/pg
+#
+monitoring:
+  podMonitorEnabled: true

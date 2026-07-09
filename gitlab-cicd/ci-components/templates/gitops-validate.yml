@@ -1,0 +1,35 @@
+# Компонент: gitops-validate
+# Стадии-потребителя: validate
+# Проверяет YAML и соответствие манифестов схемам Kubernetes.
+spec:
+  inputs:
+    path:
+      description: "Директория для проверки"
+      default: "."
+    kubernetes_version:
+      description: "Версия схем для kubeconform"
+      default: "1.31.0"
+---
+yamllint:
+  stage: validate
+  image:
+    name: cytopia/yamllint:latest
+    entrypoint: [""]
+  script:
+    - 'yamllint -d "{extends: relaxed, rules: {line-length: {max: 160}}}" "$[[ inputs.path ]]"'
+
+kubeconform:
+  stage: validate
+  image:
+    name: ghcr.io/yannh/kubeconform:latest-alpine
+    entrypoint: [""]
+  script:
+    - >-
+      kubeconform
+      -strict
+      -ignore-missing-schemas
+      -kubernetes-version "$[[ inputs.kubernetes_version ]]"
+      -schema-location default
+      -schema-location 'https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/{{.Group}}/{{.ResourceKind}}_{{.ResourceAPIVersion}}.json'
+      -summary
+      "$[[ inputs.path ]]"

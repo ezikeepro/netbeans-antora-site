@@ -1,0 +1,10 @@
+# Kyverno: policy-as-code. Сами политики (запрет :latest, обязательные лимиты,
+# разрешённые registry) добавляйте как ClusterPolicy отдельным приложением.
+admissionController:
+  replicas: 1
+backgroundController:
+  replicas: 1
+reportsController:
+  replicas: 1
+cleanupController:
+  replicas: 1

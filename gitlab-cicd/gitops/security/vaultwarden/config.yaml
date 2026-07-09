@@ -1,0 +1,6 @@
+appName: vaultwarden
+namespace: vaultwarden
+chart:
+  repoURL: https://guerzon.github.io/vaultwarden
+  name: vaultwarden
+  version: 0.31.4

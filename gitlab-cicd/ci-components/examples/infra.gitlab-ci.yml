@@ -1,0 +1,9 @@
+# Пример .gitlab-ci.yml для репозитория infra (Terraform-стек).
+stages: [validate, plan, deploy]
+
+include:
+  - component: gitlab.example.com/homelab/ci-components/terraform@1
+    inputs:
+      stack: envs/prod
+      terraform_version: "1.10"
+      apply: true
