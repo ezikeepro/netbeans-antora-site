@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      body {
+        width: 300px;
+        margin: 0;
+        font-family: system-ui, sans-serif;
+        background: #0f1117;
+        color: #e5e7eb;
+      }
+      header {
+        padding: 12px 16px;
+        font-weight: 700;
+        color: #a78bfa;
+        border-bottom: 1px solid #242836;
+      }
+      .section {
+        padding: 12px 16px;
+        border-bottom: 1px solid #242836;
+      }
+      .label {
+        font-size: 11px;
+        color: #9ca3af;
+      }
+      .tokens {
+        font-size: 28px;
+        font-weight: 700;
+      }
+      .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 6px;
+      }
+      input {
+        width: 100%;
+        box-sizing: border-box;
+        background: #171a23;
+        border: 1px solid #242836;
+        color: #e5e7eb;
+        border-radius: 6px;
+        padding: 6px 8px;
+        margin-top: 4px;
+        font-size: 12px;
+      }
+      button {
+        width: 100%;
+        margin-top: 8px;
+        padding: 8px;
+        border: none;
+        border-radius: 6px;
+        background: #7c3aed;
+        color: white;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button.secondary {
+        background: transparent;
+        border: 1px solid #242836;
+        color: #e5e7eb;
+      }
+      .dot {
+        display: inline-block;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        margin-right: 6px;
+      }
+      .online {
+        background: #22c55e;
+      }
+      .offline {
+        background: #ef4444;
+      }
+    </style>
+  </head>
+  <body>
+    <header>Studio CRM</header>
+
+    <div class="section">
+      <div class="label">Tokens this session</div>
+      <div class="tokens" id="tokens">—</div>
+      <div class="row">
+        <span class="label"><span class="dot offline" id="statusDot"></span><span id="statusText">Not connected</span></span>
+        <span class="label" id="shift">No active shift</span>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="label">CRM API base URL</div>
+      <input id="apiBase" placeholder="http://localhost:8080" />
+      <div class="label" style="margin-top: 8px">Operator API key</div>
+      <input id="apiKey" type="password" placeholder="ext_…" />
+      <div class="label" style="margin-top: 8px">Active shift ID</div>
+      <input id="activeShiftId" placeholder="shift uuid" />
+      <button id="save" class="secondary">Save settings</button>
+    </div>
+
+    <div class="section">
+      <button id="end">Finish shift &amp; send total</button>
+    </div>
+
+    <script src="src/popup.js"></script>
+  </body>
+</html>

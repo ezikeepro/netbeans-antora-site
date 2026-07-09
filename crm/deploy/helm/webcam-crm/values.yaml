@@ -1,0 +1,64 @@
+image:
+  registry: ghcr.io/ezikeepro
+  api:
+    repository: webcam-crm-api
+    tag: latest
+  worker:
+    repository: webcam-crm-worker
+    tag: latest
+  frontend:
+    repository: webcam-crm-frontend
+    tag: latest
+  pullPolicy: IfNotPresent
+
+replicaCount:
+  api: 2
+  worker: 1
+  frontend: 2
+
+# Connection strings for backing services. In production, point these at managed
+# Postgres / Redis / Elasticsearch / RabbitMQ instances (or in-cluster charts).
+config:
+  appEnv: production
+  databaseUrl: postgres://crm:crm@postgres:5432/crm?sslmode=disable
+  redisAddr: redis-master:6379
+  elasticsearchUrl: http://elasticsearch:9200
+  rabbitmqUrl: amqp://guest:guest@rabbitmq:5672/
+  corsAllowedOrigins: https://crm.example.com
+  cookieSecure: "true"
+  cookieDomain: crm.example.com
+
+# Sensitive values. Prefer wiring these from an existing Secret / external
+# secrets operator rather than committing them.
+secrets:
+  jwtSecret: "change-me-in-production"
+  adminEmail: admin@webcam-crm.local
+  adminPassword: "change-me"
+  telegramBotToken: ""
+  smtpPassword: ""
+
+resources:
+  api:
+    requests: { cpu: 100m, memory: 128Mi }
+    limits: { cpu: 500m, memory: 256Mi }
+  worker:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { cpu: 300m, memory: 256Mi }
+  frontend:
+    requests: { cpu: 50m, memory: 128Mi }
+    limits: { cpu: 300m, memory: 256Mi }
+
+ingress:
+  enabled: true
+  className: nginx
+  host: crm.example.com
+  tls:
+    enabled: true
+    secretName: webcam-crm-tls
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+
+service:
+  apiPort: 8080
+  frontendPort: 3000

@@ -1,0 +1,32 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "webcam-crm.fullname" . }}-worker
+  labels:
+    {{- include "webcam-crm.labels" . | nindent 4 }}
+    app.kubernetes.io/component: worker
+spec:
+  replicas: {{ .Values.replicaCount.worker }}
+  # A single worker owns the cron schedule; scale carefully to avoid duplicate
+  # cron firings (use a leader-election sidecar if scaling beyond 1).
+  selector:
+    matchLabels:
+      app.kubernetes.io/instance: {{ .Release.Name }}
+      app.kubernetes.io/component: worker
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/instance: {{ .Release.Name }}
+        app.kubernetes.io/component: worker
+    spec:
+      containers:
+        - name: worker
+          image: {{ include "webcam-crm.image" (dict "root" . "repo" .Values.image.worker.repository "tag" .Values.image.worker.tag) }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          envFrom:
+            - configMapRef:
+                name: {{ include "webcam-crm.fullname" . }}-config
+            - secretRef:
+                name: {{ include "webcam-crm.fullname" . }}-secret
+          resources:
+            {{- toYaml .Values.resources.worker | nindent 12 }}

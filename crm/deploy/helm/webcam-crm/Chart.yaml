@@ -1,0 +1,6 @@
+apiVersion: v2
+name: webcam-crm
+description: Helm chart for the Webcam Studio CRM (Go API + worker, Next.js frontend)
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
