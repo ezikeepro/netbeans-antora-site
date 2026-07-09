@@ -1,0 +1,45 @@
+{{- if .Values.ingress.enabled -}}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ include "webcam-crm.fullname" . }}
+  labels:
+    {{- include "webcam-crm.labels" . | nindent 4 }}
+  annotations:
+    {{- toYaml .Values.ingress.annotations | nindent 4 }}
+spec:
+  ingressClassName: {{ .Values.ingress.className }}
+  {{- if .Values.ingress.tls.enabled }}
+  tls:
+    - hosts:
+        - {{ .Values.ingress.host }}
+      secretName: {{ .Values.ingress.tls.secretName }}
+  {{- end }}
+  rules:
+    - host: {{ .Values.ingress.host }}
+      http:
+        paths:
+          # API and WebSocket traffic is routed to the Go backend.
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "webcam-crm.fullname" . }}-api
+                port:
+                  number: {{ .Values.service.apiPort }}
+          - path: /healthz
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "webcam-crm.fullname" . }}-api
+                port:
+                  number: {{ .Values.service.apiPort }}
+          # Everything else is served by the Next.js frontend.
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ include "webcam-crm.fullname" . }}-frontend
+                port:
+                  number: {{ .Values.service.frontendPort }}
+{{- end }}

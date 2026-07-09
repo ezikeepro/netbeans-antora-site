@@ -1,0 +1,33 @@
+{
+  "manifest_version": 3,
+  "name": "Studio CRM Token Collector",
+  "version": "1.0.0",
+  "description": "Automatically collects token counts from webcam platforms and reports them to the Studio CRM after each shift.",
+  "permissions": ["storage", "alarms", "notifications"],
+  "host_permissions": [
+    "https://*.bongacams.com/*",
+    "https://*.chaturbate.com/*",
+    "https://*.stripchat.com/*",
+    "https://*.livejasmin.com/*"
+  ],
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.bongacams.com/*",
+        "https://*.chaturbate.com/*",
+        "https://*.stripchat.com/*",
+        "https://*.livejasmin.com/*"
+      ],
+      "js": ["src/content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Studio CRM"
+  }
+}

@@ -1,0 +1,74 @@
+name: crm-ci
+
+on:
+  push:
+    paths:
+      - "crm/**"
+      - ".github/workflows/crm-ci.yml"
+  pull_request:
+    paths:
+      - "crm/**"
+      - ".github/workflows/crm-ci.yml"
+
+jobs:
+  backend:
+    name: Backend (Go)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: crm/backend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.24"
+          cache-dependency-path: crm/backend/go.sum
+      - run: go build ./...
+      - run: go vet ./...
+      - run: go test ./...
+
+  frontend:
+    name: Frontend (Next.js)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: crm/frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: crm/frontend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build
+
+  docker:
+    name: Build images
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Build API image
+        uses: docker/build-push-action@v6
+        with:
+          context: crm/backend
+          build-args: TARGET=api
+          push: false
+          tags: webcam-crm-api:ci
+      - name: Build worker image
+        uses: docker/build-push-action@v6
+        with:
+          context: crm/backend
+          build-args: TARGET=worker
+          push: false
+          tags: webcam-crm-worker:ci
+      - name: Build frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: crm/frontend
+          push: false
+          tags: webcam-crm-frontend:ci
