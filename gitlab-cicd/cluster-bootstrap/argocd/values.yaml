@@ -1,0 +1,41 @@
+# ArgoCD Helm values для первичной установки.
+# После bootstrap ArgoCD стоит взять под собственное управление (self-management):
+# добавьте platform/argocd/ в репо gitops с этими же values.
+global:
+  domain: argocd.example.com
+
+configs:
+  params:
+    # Cilium/Gateway терминирует TLS сам — ArgoCD за ним по HTTP.
+    server.insecure: true
+  cm:
+    # SSO через ваш Keycloak (OIDC) — раскомментируйте и заполните:
+    # oidc.config: |
+    #   name: Keycloak
+    #   issuer: https://keycloak.example.com/realms/homelab
+    #   clientID: argocd
+    #   clientSecret: $oidc.keycloak.clientSecret
+    #   requestedScopes: ["openid", "profile", "email", "groups"]
+    kustomize.buildOptions: --enable-alpha-plugins --enable-exec
+
+  # Репозиторий gitops (если приватный — добавьте креды через SOPS-секрет):
+  # repositories:
+  #   gitops:
+  #     url: https://gitlab.example.com/homelab/gitops.git
+
+# Плагин расшифровки SOPS (ksops) — монтирует age-ключ из secret sops-age.
+repoServer:
+  volumes:
+    - name: sops-age
+      secret:
+        secretName: sops-age
+  volumeMounts:
+    - name: sops-age
+      mountPath: /home/argocd/.config/sops/age
+  env:
+    - name: SOPS_AGE_KEY_FILE
+      value: /home/argocd/.config/sops/age/keys.txt
+
+server:
+  ingress:
+    enabled: false   # используем Cilium Gateway (HTTPRoute), не Ingress

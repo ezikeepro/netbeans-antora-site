@@ -1,0 +1,6 @@
+# Скопируйте в корень каждого репо как .sops.yaml и подставьте свой age-публичный ключ.
+# Тогда `sops -e` будет автоматически шифровать нужные файлы этим ключом.
+creation_rules:
+  - path_regex: (secrets|talsecret)\..*\.?ya?ml$
+    encrypted_regex: "^(data|stringData|secret|token|password)$"
+    age: "age1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqsPLACEHOLDER"

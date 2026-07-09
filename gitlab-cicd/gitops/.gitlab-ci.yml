@@ -1,0 +1,9 @@
+# Пример .gitlab-ci.yml для самого репозитория gitops.
+# Валидирует манифесты в MR, чтобы битый YAML/схема не доехали до ArgoCD.
+stages: [validate]
+
+include:
+  - component: gitlab.example.com/homelab/ci-components/gitops-validate@1
+    inputs:
+      path: .
+      kubernetes_version: "1.31.0"

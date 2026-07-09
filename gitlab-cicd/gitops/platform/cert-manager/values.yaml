@@ -1,0 +1,10 @@
+# cert-manager: автоматические TLS-сертификаты.
+# ClusterIssuer (Cloudflare DNS-01) добавьте отдельным манифестом/приложением
+# после установки CRDs.
+crds:
+  enabled: true
+replicaCount: 1
+prometheus:
+  enabled: true
+  servicemonitor:
+    enabled: true

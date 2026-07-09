@@ -1,0 +1,6 @@
+appName: kube-prometheus-stack
+namespace: monitoring
+chart:
+  repoURL: https://prometheus-community.github.io/helm-charts
+  name: kube-prometheus-stack
+  version: 68.3.0

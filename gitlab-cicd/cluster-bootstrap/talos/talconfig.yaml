@@ -1,0 +1,34 @@
+# talhelper: декларативное описание Talos-кластера.
+# Cilium как CNI (cni.name=none + kube-proxy отключён — их ставим сами).
+clusterName: homelab
+talosVersion: v1.9.1
+kubernetesVersion: v1.31.4
+endpoint: https://10.0.0.10:6443
+
+nodes:
+  - hostname: cp1
+    ipAddress: 10.0.0.10
+    controlPlane: true
+    installDisk: /dev/sda
+  - hostname: cp2
+    ipAddress: 10.0.0.11
+    controlPlane: true
+    installDisk: /dev/sda
+  - hostname: cp3
+    ipAddress: 10.0.0.12
+    controlPlane: true
+    installDisk: /dev/sda
+  - hostname: worker1
+    ipAddress: 10.0.0.20
+    controlPlane: false
+    installDisk: /dev/sda
+
+# Общие патчи для всех нод: отключаем встроенный CNI и kube-proxy — их заменит Cilium.
+patches:
+  - |-
+    cluster:
+      network:
+        cni:
+          name: none
+      proxy:
+        disabled: true

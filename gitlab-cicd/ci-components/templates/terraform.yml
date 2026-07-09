@@ -1,0 +1,75 @@
+# Компонент: terraform
+# Стадии-потребителя: validate, plan, deploy
+spec:
+  inputs:
+    stack:
+      description: "Путь к Terraform-стеку (директория)"
+      default: "."
+    terraform_version:
+      description: "Версия Terraform"
+      default: "1.10"
+    apply:
+      description: "Включить ручной job apply на дефолтной ветке"
+      type: boolean
+      default: false
+---
+".tf":
+  image: "hashicorp/terraform:$[[ inputs.terraform_version ]]"
+  before_script:
+    - cd "$[[ inputs.stack ]]"
+    - terraform init -input=false
+
+terraform-fmt:
+  stage: validate
+  image: "hashicorp/terraform:$[[ inputs.terraform_version ]]"
+  script:
+    - terraform fmt -check -recursive "$[[ inputs.stack ]]"
+
+terraform-validate:
+  extends: ".tf"
+  stage: validate
+  script:
+    - terraform validate
+
+tflint:
+  stage: validate
+  image:
+    name: ghcr.io/terraform-linters/tflint:latest
+    entrypoint: [""]
+  script:
+    - cd "$[[ inputs.stack ]]"
+    - tflint --init
+    - tflint -f compact
+
+tfsec:
+  stage: validate
+  image:
+    name: aquasec/tfsec:latest
+    entrypoint: [""]
+  script:
+    - tfsec "$[[ inputs.stack ]]"
+  allow_failure: true
+
+terraform-plan:
+  extends: ".tf"
+  stage: plan
+  script:
+    - terraform plan -input=false -out=plan.tfplan
+  artifacts:
+    paths:
+      - "$[[ inputs.stack ]]/plan.tfplan"
+    expire_in: 1 week
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+terraform-apply:
+  extends: ".tf"
+  stage: deploy
+  script:
+    - terraform apply -input=false -auto-approve plan.tfplan
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && "$[[ inputs.apply ]]" == "true"'
+      when: manual
+  environment:
+    name: "$[[ inputs.stack ]]"

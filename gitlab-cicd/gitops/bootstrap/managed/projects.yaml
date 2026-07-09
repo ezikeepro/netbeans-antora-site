@@ -1,0 +1,71 @@
+# AppProject'ы задают границы прав для каждой категории приложений.
+# Держим их узкими: разрешаем только нужные repoURL и namespaces.
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: platform
+  namespace: argocd
+spec:
+  description: Платформенные компоненты (cert-manager, kyverno, gateway, sops)
+  sourceRepos:
+    - https://gitlab.example.com/homelab/gitops.git
+    - https://charts.jetstack.io
+    - https://kyverno.github.io/*
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: "*"
+  clusterResourceWhitelist:
+    - group: "*"
+      kind: "*"
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: data
+  namespace: argocd
+spec:
+  description: Данные и БД (CloudNativePG, pgAdmin)
+  sourceRepos:
+    - https://gitlab.example.com/homelab/gitops.git
+    - https://cloudnative-pg.github.io/*
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: "*"
+  clusterResourceWhitelist:
+    - group: "*"
+      kind: "*"
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: observability
+  namespace: argocd
+spec:
+  description: Мониторинг и логи (Prometheus, Grafana, Tempo, ELK)
+  sourceRepos:
+    - https://gitlab.example.com/homelab/gitops.git
+    - https://prometheus-community.github.io/*
+    - https://grafana.github.io/*
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: "*"
+  clusterResourceWhitelist:
+    - group: "*"
+      kind: "*"
+---
+apiVersion: argoproj.io/v1alpha1
+kind: AppProject
+metadata:
+  name: security
+  namespace: argocd
+spec:
+  description: Безопасность и доступ (Keycloak, Vaultwarden, Wazuh, Nessus, OpenVPN)
+  sourceRepos:
+    - https://gitlab.example.com/homelab/gitops.git
+    - "*"
+  destinations:
+    - server: https://kubernetes.default.svc
+      namespace: "*"
+  clusterResourceWhitelist:
+    - group: "*"
+      kind: "*"
